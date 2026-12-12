@@ -1,0 +1,43 @@
+---
+title: tidemark
+description: Checks that the next version of a Rails app reads the jobs, cache entries, and cookies the last version wrote, and the other way around.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="tidemark" lang="en" />
+
+A deploy runs the old and the new code side by side, and leaves behind what the old code wrote: queued jobs, cache entries, cookies.
+The tests of one version never see that, because each one writes and reads with the same code.
+tidemark keeps what each version of a Rails app writes in its own test suite, and checks that the next version still reads it, and that the old version reads what the new one writes.
+
+## Features
+
+- **Records from the test suite.** `tidemark/record` watches Active Job enqueues and `config/recurring.yml`, cache writes, and the cookie jars, and keeps the bytes a store would hold.
+- **Read the way Rails reads.** A job is deserialized and its arguments are matched to `perform`'s parameters without calling it. A cache entry is read with the store's own coder, and a cookie with the request's cookie jar.
+- **One verdict per record.** `broken`, `changed`, `miss`, `unread`, or `ok`, and `broken`, `changed`, and `miss` make the command exit 1.
+- **Shapes, never values.** A shape is the classes and keys of a value, and names lose their ids: `participant_K7Q2` is `participant_*`.
+- **Both directions.** `tidemark check WRITTEN CURRENT` runs once in each checkout, so the old code is checked against what the new code writes too.
+
+## How an agent uses it
+
+1. Record the base and the head with their own suites.
+2. Run `tidemark check` both ways.
+3. Read each `broken`, `changed`, and `miss` line: it names the store, the job or the key, and what happens to the old records after the deploy.
+
+## Getting started
+
+```ruby
+# Gemfile
+gem "tidemark", group: :test, require: false
+```
+
+```ruby
+# test/test_helper.rb, after require "rails/test_help"
+require "tidemark/record" if ENV["TIDEMARK_RECORD"]
+```
+
+```sh
+TIDEMARK_RECORD=.tidemark/head bin/rails test
+tidemark check .tidemark/base .tidemark/head
+```

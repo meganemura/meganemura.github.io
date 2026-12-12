@@ -1,0 +1,55 @@
+---
+title: tydy
+description: Ruby のメソッドの名前変更、抽出、インライン化を RBS の型が示すとおりに行うか、理由と直し方を付けて断ります。
+---
+
+import ToolFacts from '../../../../components/ToolFacts.astro';
+
+<ToolFacts slug="tydy" lang="ja" />
+
+TypeScript では、名前変更は型チェッカーを通して行います。
+型チェッカーは、どの呼び出しがどこに届くかを知っているからです。
+tydy は同じことを Ruby と RBS で行います。
+型チェッカーが各呼び出しの届いた宣言を示し、tydy はそのメソッドに届いた呼び出し、オーバーライド、シグネチャを書き換えます。
+Ruby には、型のない受け手、`send(:name)`、`&:name`、テンプレートのように、型チェッカーから見えない呼び方もあります。
+tydy はそれらを名前で探し、1 つでも残っている間は何も書きません。
+
+## 特徴
+
+- **名前変更。**
+  `tydy rename 'Item#total' price_total` は、各編集を JSON の行で出し、最後に判定を出します。
+  `--write` を付けると書き込み、型チェッカーをもう一度動かし、すべての呼び出しが前と同じところに届いていなければファイルを元に戻します。
+- **参照。**
+  `tydy refs METHOD` はメソッドに届くすべての場所を出し、ほかに届くものがなければ `complete` と示します。
+- **抽出とインライン化。**
+  `tydy extract FILE:FIRST-LAST NEW` は、その行の始まりで Steep が付けた型を持つ private メソッドを作る計画を出します。
+  `tydy inline METHOD` は、すべての呼び出しの場所に本体を置きます。
+- **直し方付きのブロッカー。**
+  型のない受け手での呼び出し、インターフェース越しの呼び出し、テンプレートの中の名前は、名前変更を止めます。
+  それぞれのブロッカーは、引数に型を付けるなどの直し方を示します。
+- **proven と checked。**
+  ブロッカーのない名前変更は `proven` です。
+  同じファイルに同じコマンドを実行すれば同じ編集になるので、レビューする人は差分を読まなくて済みます。
+  抽出とインライン化は、書いたあとに Steep で確かめるので `checked` です。
+
+## エージェントでの使い方
+
+1. `bundle exec tydy rename METHOD NEW` を実行し、結果の行を読みます。
+2. ブロッカーごとに、シグネチャに型を書くなど示された直し方を行い、もう一度実行します。
+3. 判定が `renamable` になったら `--write` を付け、その名前変更を振る舞いの変更とは別に入れます。
+
+## はじめかた
+
+Steep で検査しているプロジェクトの Gemfile に追加します。
+
+```ruby
+gem "tydy", group: :development
+```
+
+```sh
+bundle exec tydy rename 'Item#total' price_total
+```
+
+## 組み合わせ
+
+- tydy は、PATH に [scarp](/ja/tools/scarp/) があればそれを使い、なければ Steep を使います。

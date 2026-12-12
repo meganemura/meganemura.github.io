@@ -1,0 +1,42 @@
+---
+title: sigtap
+description: Checks real calls against a project's RBS signatures while the code runs to its end, and reports each break once, by shape and never by value.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="sigtap" lang="en" />
+
+Steep checks what the code says, and the signatures can still be wrong about what the code gets.
+rbs comes with a runtime checker, RBS::Test, which raises at the first call that breaks a signature and puts a frame on the stack.
+sigtap uses its type checker and replaces the rest: it records each break, lets the call return, and adds nothing the code can see.
+
+## Features
+
+- **Runs any command.** `sigtap run -- bundle exec rake test` watches every Ruby process the command starts, and its exit status is the command's.
+- **Each break once.** Calls that break the same expectation of the same method are one line, with the shapes that broke it, where the method is defined, and who called it.
+- **Each shape once.** A call is checked in full only when its shape is new for the method. In the README's runs, a suite took at most about twice as long under sigtap, and 4 to 60 times as long under RBS::Test.
+- **Signatures wider than the calls.** `--narrow` lists the types a signature allows and no call used, such as a `String?` where nil never arrived.
+- **Where a signature says `untyped`.** `--untyped` lists the shapes the calls gave there, as evidence for a real type.
+- **No setup.** It reads the signature folders, the checked folders, and the libraries from the project's `Steepfile`.
+
+## How an agent uses it
+
+1. Run the test suite under `sigtap run`.
+2. For each finding, decide whether the code or the signature is wrong, and fix that one.
+3. Use `--fail` in CI to fail a passing run whose report is not empty.
+
+## Getting started
+
+```ruby
+# Gemfile
+gem "sigtap", group: :test, require: false
+```
+
+```sh
+bundle exec sigtap run -- bundle exec rake test
+```
+
+## Works with
+
+- Its README measures the cost on the test suites of [branchout](/tools/branchout/), [bulldogger](/tools/bulldogger/), and the Ruby engine of [nukadoko](/tools/nukadoko/).

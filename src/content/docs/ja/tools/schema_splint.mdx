@@ -1,0 +1,44 @@
+---
+title: schema_splint
+description: OpenAPI の文書を RBS として今の Ruby のコードに被せ、Steep でコードを、Conform でデータを仕様に合わせます。
+---
+
+import ToolFacts from '../../../../components/ToolFacts.astro';
+
+<ToolFacts slug="schema_splint" lang="ja" />
+
+ほかのサービスを呼ぶコードは、どんな名前にも答えるモデルでレスポンスを読むことがよくあります。
+そうすると、仕様にない名前やキーを読んでも、何も教えてくれません。
+schema_splint は OpenAPI の文書を RBS として書き出し、Ruby のコードは書きません。
+サービスを呼ぶコードはそのままで、同じ RBS のファイルを両側から確かめます。
+Steep はコードの中のすべての読み出しを仕様に合わせ、`SchemaSplint::Conform` は実行時の値を仕様に合わせます。
+
+## 特徴
+
+- **RBS で書く契約。**
+  `schema-splint rbs --spec FILE --module NAME --out FILE` は、各スキーマを、フィールドごとの読み出しメソッドとキーごとの `[]` を持つインターフェースと、通信で使う文字列のキーを持つレコードとして書きます。
+- **コードに被せるのは 1 行。**
+  `method_missing` で名前に答えるモデルは変えずに、クライアントが何を返すかを書いた RBS を 1 行足すだけです。
+  すると Steep が、仕様にない名前、キー、nil、型を報告します。
+- **古い契約は CI で止まる。**
+  `--check` は何も書かず、ファイルが古いと失敗します。
+  そのため、仕様の変更はレビューされた差分を通ってコードに届きます。
+- **データも同じ RBS で確かめる。**
+  `Conform#problems` と `check!` は、食い違いを JSON のパス付きで報告します。
+  `schema-splint conform` は、記録したレスポンスをコマンドラインから確かめます。
+- **オブジェクトも確かめる。**
+  オブジェクトとインターフェースを渡すと、`Conform` はすべての読み出しメソッドと、すべてのキーでの `[]` を呼びます。
+  `answers` は、それぞれの読み出しが `def`、`method_missing` だけ、なしのどれで答えるかを示します。
+
+## エージェントでの使い方
+
+1. 仕様から契約を書き、クライアントが何を返すかを書いた 1 行を足します。
+2. `steep check` を実行し、契約にない読み出しを直します。
+3. 記録したレスポンスに `schema-splint conform` を実行し、CI では `rbs --check` を実行します。
+
+## はじめかた
+
+```sh
+gem install schema_splint
+schema-splint rbs --spec shop.openapi.yaml --module Shop::Contract --out sig/shop_contract.rbs
+```

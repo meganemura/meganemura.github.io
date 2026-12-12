@@ -1,0 +1,46 @@
+---
+title: agent-plugins
+description: 1 つのマーケットプレイスにまとめた Claude Code のプラグインです。リファクタリングと振る舞いの変更を分けるスキル、ドメインの言葉を確かめるスキル、人と並んで図やページを編集するスキルがあります。
+---
+
+import ToolFacts from '../../../../components/ToolFacts.astro';
+
+<ToolFacts slug="agent-plugins" lang="ja" />
+
+agent-plugins は、Claude Code のプラグインを 1 つのプラグインマーケットプレイスにまとめたものです。
+`reshape` プラグインは、振る舞いを機械で確かめながらアプリの形を変え、人が読む量を減らすためのものです。
+`drawio` と `notion` のプラグインは、人がアプリで編集している図やページを、エージェントも並んで編集できるようにします。
+
+## 特徴
+
+- **`shape-first`。**
+  エージェントは変更を先に仕上げ、新しい形のまま古い振る舞いに戻し、変更前のコードと同じに振る舞うことを検査で示します。
+  そのリファクタリングはレビューなしでマージし、人は振る舞いの変更だけを読みます。
+  Rails アプリでの最初の試しでは、43 行の変更のうち人が読んだのは 13 行でした。
+- **`domain-dialect`。**
+  プロジェクトのドメインの言葉を確かめる、決定的な検査の作り方を示します。
+  その検査は、人が見分けられるすべての状況ですべてのコマンドを呼び、答えが変更の意図の外で動いたら止めます。
+  Ruby と Rails、TypeScript それぞれの参照が付いています。
+- **`drawio-watch`。**
+  エージェントは `.drawio` の図に小さな XML の編集を加え、人の保存を見張ります。
+  draw.io のマージで消えた値ごとに `LOST your <id>.<field>` と報告します。
+- **`notion-watch`。**
+  エージェントは `ntn` の CLI で Notion のページを編集し、見張り役が、人が変えた本文とページのコメントを 1 つずつ報告します。
+- **スクリプトなし。**
+  `shape-first` と `domain-dialect` にはスクリプトが入っていません。
+  どちらも、プロジェクトの検査を信じる前に止められなければならない、わざと入れる誤りを並べています。
+
+## エージェントでの使い方
+
+プラグインを入れると、エージェントは作業に合うときにそのスキルを読みます。
+`shape-first` では、エージェントは先に変更を仕上げ、それをリファクタリングと振る舞いの変更に分けます。
+`drawio-watch` と `notion-watch` では、人が編集している間、エージェントが見張り役を動かします。
+
+## はじめかた
+
+```
+/plugin marketplace add meganemura/agent-plugins
+/plugin install reshape@meganemura
+/plugin install drawio@meganemura
+/plugin install notion@meganemura
+```

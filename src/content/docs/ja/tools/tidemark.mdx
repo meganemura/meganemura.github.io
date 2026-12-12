@@ -1,0 +1,53 @@
+---
+title: tidemark
+description: Rails アプリの次の版が、前の版の書いたジョブ、キャッシュ、cookie を読めるか、またその逆も読めるかを確かめます。
+---
+
+import ToolFacts from '../../../../components/ToolFacts.astro';
+
+<ToolFacts slug="tidemark" lang="ja" />
+
+デプロイの間は古いコードと新しいコードが並んで動き、古いコードが書いたキューのジョブ、キャッシュ、cookie が残ります。
+1 つの版のテストはそれに気づけません。
+どのテストも、同じコードで書いて同じコードで読むからです。
+tidemark は、Rails アプリの各版がテストの中で書いたものを残し、次の版がそれを読めるか、古い版が新しい版の書いたものを読めるかを確かめます。
+
+## 特徴
+
+- **テストから記録する。**
+  `tidemark/record` は、Active Job のエンキューと `config/recurring.yml`、キャッシュの書き込み、cookie jar を見て、ストアが持つバイト列を残します。
+- **Rails と同じ読み方。**
+  ジョブはデシリアライズし、呼ばずに引数を `perform` の引数と照らします。
+  キャッシュはストアのコーダーで、cookie はリクエストの cookie jar で読みます。
+- **記録ごとに 1 つの判定。**
+  `broken`、`changed`、`miss`、`unread`、`ok` のどれかです。
+  `broken`、`changed`、`miss` があると終了コード 1 になります。
+- **値ではなく形。**
+  形とは値のクラスとキーで、値そのものは残しません。
+  名前の中の id も消すので、`participant_K7Q2` は `participant_*` になります。
+- **両方向。**
+  `tidemark check WRITTEN CURRENT` をそれぞれのチェックアウトで実行するので、古いコードが新しいコードの書いたものを読めるかも確かめられます。
+
+## エージェントでの使い方
+
+1. base と head を、それぞれのテストで記録します。
+2. `tidemark check` を両方向に実行します。
+3. `broken`、`changed`、`miss` の行を読みます。
+   どのストアの、どのジョブやキーが、デプロイのあとどうなるかが書いてあります。
+
+## はじめかた
+
+```ruby
+# Gemfile
+gem "tidemark", group: :test, require: false
+```
+
+```ruby
+# test/test_helper.rb, after require "rails/test_help"
+require "tidemark/record" if ENV["TIDEMARK_RECORD"]
+```
+
+```sh
+TIDEMARK_RECORD=.tidemark/head bin/rails test
+tidemark check .tidemark/base .tidemark/head
+```

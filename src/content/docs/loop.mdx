@@ -25,6 +25,9 @@ A stage with a dashed border has no tool on this site yet.
         { slug: "polylinedb", role: "tracks tasks, who holds each one, and project memory" },
         { slug: "spacequery", role: "shows which agents run where, and which worktrees sit idle" },
         { slug: "rubocop-dynamic_methods", role: "writes metaprogrammed methods as plain defs, so a search finds them" },
+        { slug: "sigmold", role: "shapes a class in RBS signatures and tests before an agent writes the code" },
+        { slug: "tydy", role: "renames, extracts, and inlines Ruby methods the way the RBS types prove" },
+        { slug: "schema_splint", role: "lays an OpenAPI spec over the code as RBS" },
       ],
     },
     {
@@ -33,6 +36,12 @@ A stage with a dashed border has no tool on this site yet.
         { slug: "nukadoko", role: "turns the acceptance criteria written in refinement into typed checks that run" },
         { slug: "firstlight", role: "runs lint, typecheck, and tests in parallel" },
         { slug: "archstrict", role: "checks module boundaries and layers" },
+        { slug: "railscan", role: "types every column and association of a Rails app for Steep" },
+        { slug: "scarp", role: "aims to report what Steep reports, from a type checker written in Rust" },
+        { slug: "typegap", role: "finds where the RBS types and the code disagree" },
+        { slug: "sigtap", role: "checks real calls against the RBS signatures while the tests run" },
+        { slug: "rowshape", role: "finds the rows production holds and the tests never make" },
+        { slug: "tidemark", role: "checks that the next version reads the jobs, cache, and cookies the last one wrote" },
         { slug: "jitcatch", role: "keeps the tests that pass before a change and fail after it" },
         { slug: "branchout", role: "shows the branches no input took, and pins what a method returns" },
         { slug: "quint_driver", role: "compares Ruby code with a Quint spec after every step" },
@@ -45,8 +54,9 @@ A stage with a dashed border has no tool on this site yet.
     },
     {
       name: "Human judgment",
-      tools: [],
-      note: "No public tool yet. A person approves the evidence and the release scope rather than the diff, and needs the knowledge to judge them: how the behavior changed, and which parts of the model it touches.",
+      tools: [
+        { slug: "agent-plugins", role: "splits a change so a person reads only the behavior change (shape-first)" },
+      ],
     },
     {
       name: "Staging",
@@ -63,7 +73,7 @@ A stage with a dashed border has no tool on this site yet.
 
 ## What the picture shows
 
-The tools so far sit in the first three stages, and most of them in verification.
+The tools so far sit in the first four stages, and most of them in verification.
 nukadoko sits there too: refinement writes the acceptance criteria, and nukadoko makes them a check that runs.
 That is where an agent's mistakes are cheapest to catch, because a check there is a command it can run again in seconds.
 The right side of the loop is open: nothing here yet carries a change through staging and production, or tells an agent what happened there.

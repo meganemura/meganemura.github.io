@@ -1,0 +1,58 @@
+---
+title: railscan
+description: 起動した Rails アプリのすべてのカラムと関連を RBS に書き、カラム名の打ち間違いや別のテーブルの id をふつうの Steep で弾けるようにします。
+---
+
+import ToolFacts from '../../../../components/ToolFacts.astro';
+
+<ToolFacts slug="railscan" lang="ja" />
+
+Steep は、Rails のモデルがデータベースから得るカラムや関連を知りません。
+そのため、クエリの中のカラム名の打ち間違いは、実行するまで通ってしまいます。
+railscan は起動した Rails アプリのモデルを読み、すべてのカラムと関連を書いた RBS を出力します。
+そのシグネチャがあれば、ふつうの Steep が、カラムや関連の打ち間違い、型の違う値、別のテーブルの id を弾きます。
+railscan は、アプリが定義するほかのクラスやモジュールの骨組みも書きます。
+形は正確で、それ以外はすべて untyped です。
+
+## 特徴
+
+- **最初の検査まで 1 コマンド。**
+  `railscan init` は、Steepfile、RBS コレクション、`config/railscan.rb`、シグネチャ、ベースラインを書きます。
+  2 回目の実行では何も書きません。
+- **起動したアプリから作るシグネチャ。**
+  `railscan rbs` は `sig/railscan/` の下にクラスごとに 1 ファイルを書きます。
+  アプリをもう一度起動するのは、元になったファイルが変わったときだけです。
+- **モデルの言葉で出すエラー。**
+  Steep なら型のエラーを出すところで、`railscan check` は `Order has no column staus. Did you mean status?` と出します。
+- **減る一方のベースライン。**
+  `railscan baseline` は今ある診断を脇に置きます。
+  CI で `railscan check --frozen` を使うと、事実、シグネチャ、ベースラインのどれかが古いときに終了コード 2 で止まります。
+- **検査されないところ。**
+  `railscan unchecked` は、型のない受け手でのクエリの呼び出しとその理由を出します。
+  `railscan untyped` は、railscan が untyped のまま残したものと、その直し方を出します。
+- **アプリ自身のシグネチャを確かめる。**
+  シグネチャのファイルが宣言しているのに、起動したアプリにないクラス、メソッド、定数、可視性は、`Railscan::FalseSignature` のエラーになります。
+
+## エージェントでの使い方
+
+1. アプリで一度 `bundle exec railscan init` を実行します。
+2. 変更のたびに `bundle exec railscan check` を実行し、出たエラーを直します。
+3. `railscan unchecked` で型のない呼び出しを探し、勧められた型をアプリ自身のシグネチャのファイルに書きます。
+
+## はじめかた
+
+```ruby
+group :development do
+  gem "railscan", require: false
+end
+```
+
+```sh
+bundle exec railscan init
+bundle exec railscan check
+```
+
+## 組み合わせ
+
+- [scarp](/ja/tools/scarp/) の gem がバンドルにあり、その環境向けのバイナリがあれば、railscan は scarp で型検査をします。
+  例のアプリの検査は、Steep で 8.3 秒、scarp で 1.2 秒でした。

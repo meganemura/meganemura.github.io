@@ -1,0 +1,40 @@
+---
+title: sigmold
+description: Shapes a Ruby class first in RBS signatures and tests, then checks that the code an agent pours into lib/ stays in that mold.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="sigmold" lang="en" />
+
+When coding agents write all of the code, a person cannot read all of it.
+sigmold supports a loop where an agent writes the signatures in `sig/` and the tests first, a person reviews only those, and the agent pours the code into `lib/` later.
+sigmold then checks that `lib/` stays in that mold.
+
+## Features
+
+- **Holes with a type.** `Sigmold.hole("name")` leaves a body to fill, and `sigmold holes` says the type each hole must become and the variables in scope.
+- **One check.** `sigmold check` runs holes, strict, surface, and calls: no hole is left, nothing lets the code past its types, `sig/` shows every public method and only those, and the tests call only what `sig/` declares, and all of it.
+- **Does the mold decide the code?** `sigmold pour` hides a file, has an agent write it again from `sig/` and the tests alone, and runs the same random calls on each version. Each place where they part is a question for the owner, with a test for each answer.
+- **Review only the mold.** `sigmold review` shows the diff of the public part of `sig/` and of the tests, and the dependencies the public signatures name that came or went.
+- **Exhaustive branches.** `Sigmold.absurd(value)` makes Steep refuse a `case/when` that misses a member of a union.
+
+## How an agent uses it
+
+1. Write the signature and the tests, with each body left as a hole, and ask a person to review them with `sigmold review`.
+2. Fill the holes with what `sigmold holes` asks for.
+3. Run `sigmold check` until it passes.
+
+Each command exits 1 when it finds something, so CI can require none.
+
+## Getting started
+
+```ruby
+# Gemfile
+gem "sigmold", require: false
+gem "steep", require: false
+```
+
+```sh
+sigmold check
+```

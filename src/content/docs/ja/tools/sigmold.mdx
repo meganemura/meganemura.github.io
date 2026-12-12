@@ -1,0 +1,48 @@
+---
+title: sigmold
+description: Ruby のクラスの外形を先に RBS のシグネチャとテストで作り、エージェントがあとから lib/ に流し込むコードがその型からはみ出さないかを確かめます。
+---
+
+import ToolFacts from '../../../../components/ToolFacts.astro';
+
+<ToolFacts slug="sigmold" lang="ja" />
+
+コードをすべてコーディングエージェントが書くと、人はそのすべてを読めません。
+sigmold は次の流れを支えます。
+エージェントがまず `sig/` のシグネチャとテストを書き、人はそれだけをレビューし、エージェントはあとから `lib/` にコードを流し込みます。
+sigmold は、`lib/` がその型からはみ出していないかを確かめます。
+
+## 特徴
+
+- **型の付いた穴。**
+  `Sigmold.hole("name")` で中身を空けておくと、`sigmold holes` がそれぞれの穴に入るべき型と、使える変数を示します。
+- **1 つの検査。**
+  `sigmold check` は holes、strict、surface、calls を実行します。
+  穴が残っていないこと、型をすり抜けるものがないこと、`sig/` がすべての public メソッドをちょうど示していること、テストが `sig/` で宣言したものだけをすべて呼んでいることを確かめます。
+- **型がコードを決めているか。**
+  `sigmold pour` はファイルを隠し、エージェントに `sig/` とテストだけから書き直させ、それぞれの版に同じランダムな呼び出しを行います。
+  結果が分かれる場所は、それぞれの答えに対応するテスト付きで、持ち主への質問になります。
+- **型だけをレビューする。**
+  `sigmold review` は、`sig/` の公開部分とテストの差分、そして公開シグネチャが名前を出す依存の増減を示します。
+- **漏れのない分岐。**
+  `Sigmold.absurd(value)` を使うと、ユニオンの一部を扱い忘れた `case/when` を Steep が弾きます。
+
+## エージェントでの使い方
+
+1. 中身を穴にしたままシグネチャとテストを書き、人に `sigmold review` でレビューしてもらいます。
+2. `sigmold holes` が示すとおりに穴を埋めます。
+3. `sigmold check` が通るまで直します。
+
+どのコマンドも何か見つけると終了コード 1 を返すので、CI で 0 件を求められます。
+
+## はじめかた
+
+```ruby
+# Gemfile
+gem "sigmold", require: false
+gem "steep", require: false
+```
+
+```sh
+sigmold check
+```

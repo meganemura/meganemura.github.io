@@ -1,0 +1,43 @@
+---
+title: tydy
+description: Renames, extracts, or inlines a Ruby method the way its RBS types prove, or refuses with the reason and a fix.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="tydy" lang="en" />
+
+In TypeScript, a rename goes through the type checker, which knows what every call reaches.
+tydy does that for Ruby with RBS: the type checker says which declaration each call reached, and tydy rewrites the calls that reached the method, its overrides, and its signatures.
+Ruby also reaches methods in ways no checker sees, such as an untyped receiver, `send(:name)`, `&:name`, or a template.
+tydy finds those by the name, and writes nothing while one is left.
+
+## Features
+
+- **Rename.** `tydy rename 'Item#total' price_total` prints each edit as a JSON line and ends with a verdict. `--write` writes it, runs the checker again, and puts the files back unless every call still reaches what it reached.
+- **References.** `tydy refs METHOD` lists every place that reaches the method, and says `complete` when nothing else might.
+- **Extract and inline.** `tydy extract FILE:FIRST-LAST NEW` plans a private method typed by Steep where the lines start, and `tydy inline METHOD` puts the body in place of every call.
+- **Blockers with a fix.** A call on an untyped receiver, a call through an interface, or a name in a template blocks the rename, and each blocker says how to fix it, such as giving a parameter a type.
+- **Proven and checked.** A rename with no blocker is `proven`: the same command on the same files gives the same edits, so a reviewer does not need to read its diff. An extract or an inline is `checked` by Steep after the write.
+
+## How an agent uses it
+
+1. Run `bundle exec tydy rename METHOD NEW` and read the result line.
+2. For each blocker, apply the fix it names, such as a type in a signature, and run again.
+3. When the verdict is `renamable`, add `--write`, and land the rename apart from behavior changes.
+
+## Getting started
+
+Add it to the Gemfile of a project that Steep checks:
+
+```ruby
+gem "tydy", group: :development
+```
+
+```sh
+bundle exec tydy rename 'Item#total' price_total
+```
+
+## Works with
+
+- By default tydy runs [scarp](/tools/scarp/) when it is on the PATH, and Steep otherwise.

@@ -1,0 +1,53 @@
+---
+title: scarp
+description: Steep 2.1.0 とまったく同じ結果を出すことを目指す、Rust で書いた実験中の Ruby 型チェッカーです。ほかのツール向けに JSON 出力と Ruby API もあります。
+---
+
+import ToolFacts from '../../../../components/ToolFacts.astro';
+
+<ToolFacts slug="scarp" lang="ja" />
+
+Steep で型検査をしている Ruby プロジェクトは、実行のたびに Steep を待ちます。
+Steep の型を使いたいツールも、自分のプロセスで Steep を動かす必要があります。
+scarp は Rust で書いた型チェッカーで、Steep 2.1.0 と同じファイル、範囲、重要度、コード、メッセージを出すことを目指しています。
+`steep check` と同じ `Steepfile` とシグネチャを読みます。
+scarp は実験中です。
+README は、プロジェクトが頼っている検査には Steep を使い続けるよう求めています。
+
+## 特徴
+
+- **Steep と同じ診断。**
+  `scarp check` は、Steep の 44 個のスモークプロジェクトの診断 303 件すべてと、`--severity-level=hint` での Steep 自身のリポジトリの 3117 件すべてに一致し、余分な診断はありません。
+- **同じ期待値ファイル。**
+  `scarp check --save-expectations` は Steep と同じ YAML を書きます。
+- **ツール向けの JSON。**
+  `scarp check --format=json` は、各診断とそれが乗っている呼び出しを出します。
+  `--calls` を付けると、すべての Ruby ファイルのすべての呼び出しを型と一緒に出します。
+- **Ruby API。**
+  `Scarp.check(dir:, calls: true)` は同じ内容を Ruby の `Data` で返します。
+  型は `sig/scarp.rbs` にあります。
+- **キャッシュ。**
+  ターゲットが読むライブラリは、ファイルの中身をキーにして `~/.cache/scarp` に残ります。
+  次に同じファイルを読む実行では、その処理を飛ばします。
+- **`scarp stats`。**
+  `steep stats --format=csv` と同じものを出します。
+
+## エージェントでの使い方
+
+エージェントは `steep check` の代わりに `scarp check` を実行し、同じ診断をより早く読みます。
+リファクタリングのツールのようにエージェントが使うツールは、Steep を読み込まずに `--format=json --calls` を読んで、各呼び出しがどの宣言に届いたかを知ります。
+scarp と Steep の結果が違うときは、Steep が正しいとします。
+
+## はじめかた
+
+gem には、Apple シリコンの macOS と Linux(x86_64、aarch64、glibc 2.35 以降)向けのビルド済みバイナリが入っています。
+
+```ruby
+# Gemfile
+gem "scarp", require: false, group: :development
+```
+
+```sh
+scarp check
+scarp check --format=json --calls
+```

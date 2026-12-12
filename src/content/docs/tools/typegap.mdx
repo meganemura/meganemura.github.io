@@ -1,0 +1,37 @@
+---
+title: typegap
+description: Finds where a Ruby project's RBS types and its code disagree, with rules ported from typescript-eslint on the types Steep infers.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="typegap" lang="en" />
+
+Steep reports code that breaks its types.
+typegap reports code that its types make unnecessary, impossible, or easy to misuse: a `&.` on a value the type says is never nil, a `case` that misses a member of a union, a `sort` on elements that cannot compare.
+Each finding is a gap between the type and the code, and the reader decides which one is wrong.
+
+## Features
+
+- **Rules from typescript-eslint.** Each rule but BareId ports a type-aware rule of typescript-eslint, and `typegap --rules` prints every rule with the rule it follows.
+- **Steep's own types.** Every rule reads the types Steep infers instead of inferring its own.
+- **Silent where the type lies.** typegap stays silent on values whose RBS core type says never nil although they can be nil, such as `Hash#[]` and `Array#first`, and on `untyped`.
+- **Filters.** `--only` and `--except` choose rules, and a path limits the run to those Ruby files.
+- **For CI.** It exits 1 when it finds a gap, 0 when it finds none, and 2 when it cannot run. `--json` prints one object per finding.
+
+## How an agent uses it
+
+Run `bundle exec typegap` after `steep check`.
+For each finding, decide whether the code or the type is wrong, and change that one.
+Run `typegap --only UntypedCall` to see where the types run out.
+
+## Getting started
+
+```ruby
+# Gemfile
+gem "typegap", require: false
+```
+
+```sh
+bundle exec typegap
+```

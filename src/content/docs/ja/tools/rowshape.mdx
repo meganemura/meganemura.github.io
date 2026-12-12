@@ -1,0 +1,53 @@
+---
+title: rowshape
+description: 本番のデータベースにあってテストでは作らない行の形を、本物の値をデータベースの外に出さずに見つけます。
+---
+
+import ToolFacts from '../../../../components/ToolFacts.astro';
+
+<ToolFacts slug="rowshape" lang="ja" />
+
+本番のデータベースには、古い版のコードが書いた行、手で直した行、インポートした行など、テストでは作らない行があります。
+rowshape は本番の写しの各行を形として読みます。
+形とは、カラムごとの値のクラス(値そのものではありません)、時刻の前後、子の数、親が何かです。
+形ごとの数をシェイプファイルに残し、テストはそのファイルだけを読みます。
+
+## 特徴
+
+- **足りない形。**
+  `rowshape gaps prod.json test.json` は、本番にあってテストにない特徴と特徴の組を、それぞれの形の最小の行と一緒に出します。
+  足りないものがあれば終了コード 1 です。
+- **テスト用の行。**
+  `Rowshape::Hegel.rows` は、形の中から行を引く hegeltest のジェネレーターです。
+  `Rowshape.plant` は、行を渡したとおりにテスト用データベースに書きます。
+- **テストが作るもの。**
+  `Rowshape::Recorder` は、各テストが作った行の形を、テストがロールバックする前に記録します。
+- **ルールを厳しくする前に。**
+  両方の版で `rowshape verdicts` を実行し、`rowshape compare` で比べると、新しいバリデーション、NOT NULL、ユニークインデックス、check、外部キーで、本番の行がいくつ不正になるかが分かります。
+- **値はデータベースの外に出ない。**
+  クラスは値を持ちません。
+  例外は enum が並べる値と、指定した JSON のキーだけです。
+  `rowshape audit` は、コミットする前にファイルの中の文字列をすべて出します。
+- **4 つのデータベース。**
+  SQLite、Postgres、MySQL、MariaDB で試していて、同じ行からはどれでも同じシェイプファイルができます。
+
+## エージェントでの使い方
+
+gem にはスキル `skills/rowshape/SKILL.md` が入っています。
+写しとテストが作るものを読み、`gaps` を読み、行ごとに判断し、その行を失敗するテストに植えるか、データの修正として報告する流れを、エージェントに示します。
+
+## はじめかた
+
+```ruby
+gem "rowshape", group: [:development, :test]
+```
+
+```sh
+DATABASE_URL=sqlite3:/backups/prod-copy.sqlite3 bundle exec rowshape scan Member Loan --out prod.json
+DATABASE_URL=sqlite3:db/seeded.sqlite3 bundle exec rowshape scan Member Loan --out test.json
+bundle exec rowshape gaps prod.json test.json
+```
+
+## 組み合わせ
+
+- `require "rowshape/hegel"` は、アプリのテスト用バンドルにある [hegel-ruby](/ja/tools/hegel-ruby/)(hegeltest の gem)で行を引きます。

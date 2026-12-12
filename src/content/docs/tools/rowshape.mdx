@@ -1,0 +1,41 @@
+---
+title: rowshape
+description: Finds the shapes of rows a production database holds and the tests never make, without any real value leaving the database.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="rowshape" lang="en" />
+
+A production database holds rows that the tests never make: rows an older version of the code wrote, manual fixes, imports.
+rowshape reads each row of a production copy as a shape: for each column the class of its value, never the value, the order of its times, how many children it has, and what its parent is.
+It keeps the count of each shape in a shape file, and the tests read only that file.
+
+## Features
+
+- **Gaps.** `rowshape gaps prod.json test.json` prints the features and pairs of features that production holds and the tests do not, with the smallest row of each shape. It exits 1 when there is a gap.
+- **Rows for the tests.** `Rowshape::Hegel.rows` is a hegeltest generator that draws rows inside the shapes, and `Rowshape.plant` writes a row into the test database exactly as given.
+- **What the tests make.** `Rowshape::Recorder` records the shapes of the rows each test makes, before the test rolls them back.
+- **Before a rule gets stricter.** `rowshape verdicts` on each side and `rowshape compare` count the rows of production that a new validation, NOT NULL, unique index, check, or foreign key turns wrong.
+- **No value leaves the database.** A class holds no value, except the values an enum lists and the JSON keys you name, and `rowshape audit` lists every string of a file before you commit it.
+- **Any of four databases.** The scan is tested on SQLite, Postgres, MySQL, and MariaDB, and the same rows give the same shape file on each.
+
+## How an agent uses it
+
+The gem ships a skill, `skills/rowshape/SKILL.md`, that takes an agent through the loop: scan the copy and what the tests make, read `gaps`, decide each line, and plant the row in a failing test or report it as a data fix.
+
+## Getting started
+
+```ruby
+gem "rowshape", group: [:development, :test]
+```
+
+```sh
+DATABASE_URL=sqlite3:/backups/prod-copy.sqlite3 bundle exec rowshape scan Member Loan --out prod.json
+DATABASE_URL=sqlite3:db/seeded.sqlite3 bundle exec rowshape scan Member Loan --out test.json
+bundle exec rowshape gaps prod.json test.json
+```
+
+## Works with
+
+- `require "rowshape/hegel"` draws rows with [hegel-ruby](/tools/hegel-ruby/) (the hegeltest gem), from the app's test bundle.

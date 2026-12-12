@@ -1,0 +1,45 @@
+---
+title: railscan
+description: Writes RBS for every column and association of a booted Rails app, so plain Steep refuses a misspelled column or the id of another table.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="railscan" lang="en" />
+
+Steep knows nothing of the columns and associations that a Rails model gets from the database, so a misspelled column in a query passes until it runs.
+railscan reads the models of a booted Rails app and writes RBS that names every column and every association.
+With those signatures, plain Steep refuses a misspelled column, a misspelled association, a value of the wrong type, and the id of another table.
+railscan also writes a skeleton of every other class and module the app defines, exact in its shape and untyped in everything else.
+
+## Features
+
+- **One command to the first check.** `railscan init` writes the Steepfile, the RBS collection, `config/railscan.rb`, the signatures, and a baseline, and a second run writes nothing.
+- **Signatures from the booted app.** `railscan rbs` writes one file per class under `sig/railscan/`, and boots the app again only when a file the facts depend on changed.
+- **Errors in the model's words.** `railscan check` says `Order has no column staus. Did you mean status?` where Steep would print a type error.
+- **A baseline that only shrinks.** `railscan baseline` sets the old diagnostics aside, and `railscan check --frozen` in CI exits 2 when the facts, the signatures, or the baseline are stale.
+- **What stays unchecked.** `railscan unchecked` lists the query calls on an untyped receiver and why, and `railscan untyped` lists what railscan leaves untyped and what to do about it.
+- **The app's own signatures held to the app.** A class, method, constant, or visibility that a signature file claims and the booted app denies is an error with the id `Railscan::FalseSignature`.
+
+## How an agent uses it
+
+1. Run `bundle exec railscan init` once in the app.
+2. Run `bundle exec railscan check` after each change, and fix each error it prints.
+3. Read `railscan unchecked` to find the calls no type covers, and declare the types it suggests in the app's own signature files.
+
+## Getting started
+
+```ruby
+group :development do
+  gem "railscan", require: false
+end
+```
+
+```sh
+bundle exec railscan init
+bundle exec railscan check
+```
+
+## Works with
+
+- When the [scarp](/tools/scarp/) gem is in the bundle and has a binary for the platform, railscan type checks with it. A check of the example app took 8.3 s with Steep and 1.2 s with scarp.

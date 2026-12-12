@@ -1,0 +1,45 @@
+---
+title: typegap
+description: Ruby プロジェクトの RBS の型とコードが食い違うところを、typescript-eslint から移したルールで、Steep が推論した型の上で見つけます。
+---
+
+import ToolFacts from '../../../../components/ToolFacts.astro';
+
+<ToolFacts slug="typegap" lang="ja" />
+
+Steep は、型を破るコードを報告します。
+typegap は、型から見ると不要なコード、起こりえないコード、使い方を誤りやすいコードを報告します。
+たとえば、型が nil にならないと言っている値への `&.`、ユニオンの一部を扱い忘れた `case`、比べられない要素の `sort` です。
+どの指摘も型とコードの食い違いで、どちらが誤りかは読む人が決めます。
+
+## 特徴
+
+- **typescript-eslint から移したルール。**
+  BareId 以外のルールは、typescript-eslint の型を使うルールを移したものです。
+  `typegap --rules` は、すべてのルールと、それぞれが従う元のルールを出します。
+- **Steep の型を使う。**
+  どのルールも自分で型を推論せず、Steep が推論した型を読みます。
+- **型があてにならないところでは黙る。**
+  `Hash#[]` や `Array#first` のように、RBS の core の型は nil にならないと言っていても nil になる値や、`untyped` には何も言いません。
+- **絞り込み。**
+  `--only` と `--except` でルールを選び、パスを渡すとその Ruby ファイルだけを見ます。
+- **CI 向け。**
+  食い違いがあれば終了コード 1、なければ 0、動かせなければ 2 です。
+  `--json` は指摘ごとに 1 つのオブジェクトを出します。
+
+## エージェントでの使い方
+
+`steep check` のあとに `bundle exec typegap` を実行します。
+指摘ごとに、コードと型のどちらが誤りかを決めて、そちらを直します。
+`typegap --only UntypedCall` を実行すると、型が途切れるところが分かります。
+
+## はじめかた
+
+```ruby
+# Gemfile
+gem "typegap", require: false
+```
+
+```sh
+bundle exec typegap
+```

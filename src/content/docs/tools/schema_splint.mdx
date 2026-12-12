@@ -1,0 +1,33 @@
+---
+title: schema_splint
+description: Lays an OpenAPI document over existing Ruby code as RBS, so Steep holds the code to the spec and Conform holds the data to it.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="schema_splint" lang="en" />
+
+Code that calls another service often reads the response through a model that answers any name, so nothing says when a name or a key is not in the spec.
+schema_splint writes the OpenAPI document as RBS and writes no Ruby.
+The code that calls the service stays as it is, and the same RBS file is checked from both sides: Steep holds every read in the code to the spec, and `SchemaSplint::Conform` holds a value to it at runtime.
+
+## Features
+
+- **A contract in RBS.** `schema-splint rbs --spec FILE --module NAME --out FILE` writes each schema as an interface, with a reader per field and a `[]` overload per key, and as a record with the wire's string keys.
+- **One line over the code.** A model that answers names through `method_missing` needs no change, only one RBS line that says what the client returns. Steep then reports a name, a key, a nil, or a type the spec does not promise.
+- **A stale contract fails CI.** `--check` writes nothing and fails when the file is stale, so a spec change reaches the code through a reviewed diff.
+- **The data held to the same RBS.** `Conform#problems` and `check!` report each break with its JSON path, and `schema-splint conform` checks recorded responses from the command line.
+- **The object held to it.** Given an object and an interface, `Conform` calls every reader and `[]` with every key, and `answers` says whether each reader is a `def`, only `method_missing`, or missing.
+
+## How an agent uses it
+
+1. Write the contract from the spec, and add the one line that says what the client returns.
+2. Run `steep check` and fix each read the contract does not promise.
+3. Run `schema-splint conform` on the recorded responses, and `rbs --check` in CI.
+
+## Getting started
+
+```sh
+gem install schema_splint
+schema-splint rbs --spec shop.openapi.yaml --module Shop::Contract --out sig/shop_contract.rbs
+```

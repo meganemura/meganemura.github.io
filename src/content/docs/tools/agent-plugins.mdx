@@ -1,0 +1,35 @@
+---
+title: agent-plugins
+description: Claude Code plugins in one marketplace, with skills to split a refactoring from a behavior change, check a domain dialect, and edit diagrams and pages beside a person.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="agent-plugins" lang="en" />
+
+agent-plugins holds Claude Code plugins in one plugin marketplace.
+The `reshape` plugin is for changing an app's shape while a machine checks its behavior, so a person reads less.
+The `drawio` and `notion` plugins let an agent edit a diagram or a page while a person edits it in the app.
+
+## Features
+
+- **`shape-first`.** The agent finishes a change, then keeps the new shape, puts the old behavior back, and shows by a check that the result behaves like the code before. That refactoring merges without review, and a person reads only the behavior change. In a first run on a Rails app, a person read 13 lines of a 43-line change.
+- **`domain-dialect`.** Says how to build a project's own deterministic check of its domain dialect: it asks every command in every situation a person can tell apart, and stops a change whose answers moved outside its stated intent. It comes with references for Ruby and Rails and for TypeScript.
+- **`drawio-watch`.** The agent makes small XML edits to a `.drawio` diagram, watches for the person's saves, and reports `LOST your <id>.<field>` for each value draw.io's merge dropped.
+- **`notion-watch`.** The agent edits a Notion page with the `ntn` CLI, and the watcher reports each text change and page comment the person makes.
+- **No script.** `shape-first` and `domain-dialect` ship no script. Each lists the seeded mistakes the project's own check must stop before anyone trusts it.
+
+## How an agent uses it
+
+Install a plugin, and the agent loads its skills when the task matches.
+For `shape-first`, the agent finishes the change first and then splits it into the refactoring and the behavior change.
+For `drawio-watch` and `notion-watch`, the agent runs the watcher while the person edits.
+
+## Getting started
+
+```
+/plugin marketplace add meganemura/agent-plugins
+/plugin install reshape@meganemura
+/plugin install drawio@meganemura
+/plugin install notion@meganemura
+```

@@ -1,0 +1,42 @@
+---
+title: scarp
+description: An experimental Ruby type checker in Rust that aims to report exactly what Steep 2.1.0 reports, with JSON output and a Ruby API for other tools.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="scarp" lang="en" />
+
+A Ruby project that type checks with Steep waits for Steep on every run, and a tool that wants Steep's types has to run Steep in its own process.
+scarp is a type checker written in Rust that aims to report exactly what Steep 2.1.0 reports: the same files, ranges, severities, codes, and messages.
+It reads the same `Steepfile` and signatures as `steep check`.
+scarp is an experiment: its README asks you to keep running Steep for the checks your project depends on.
+
+## Features
+
+- **The same diagnostics as Steep.** `scarp check` matches all 303 diagnostics of Steep's 44 smoke projects, and all 3117 of Steep's own repository at `--severity-level=hint`, with none extra.
+- **The same expectations file.** `scarp check --save-expectations` writes the same YAML as Steep's.
+- **JSON for tools.** `scarp check --format=json` prints the diagnostics with the call each one sits on, and `--calls` adds every call of every Ruby file with its types.
+- **A Ruby API.** `Scarp.check(dir:, calls: true)` returns the same document as Ruby `Data` values, typed in `sig/scarp.rbs`.
+- **A cache.** The libraries a target loads are kept in `~/.cache/scarp`, keyed by the text of their files, so the next run that loads the same files skips that work.
+- **`scarp stats`.** Prints what `steep stats --format=csv` prints.
+
+## How an agent uses it
+
+An agent runs `scarp check` where it would run `steep check`, and reads the same diagnostics sooner.
+A tool that an agent runs, such as a refactoring tool, reads `--format=json --calls` to learn which declaration each call reached, without loading Steep.
+Where scarp and Steep differ, Steep is right.
+
+## Getting started
+
+The gem has a prebuilt binary for macOS on Apple silicon and for Linux (x86_64, aarch64, glibc 2.35 or later).
+
+```ruby
+# Gemfile
+gem "scarp", require: false, group: :development
+```
+
+```sh
+scarp check
+scarp check --format=json --calls
+```
