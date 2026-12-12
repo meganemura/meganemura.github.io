@@ -5,6 +5,7 @@ import {
   diffFacts,
   formatChanges,
   licenseId,
+  lockedGems,
   parseFrontmatter,
   readManifest,
   readmeLead,
@@ -84,6 +85,23 @@ test("a RubyGems payload gives version, info, licenses, and sibling gems from ru
     license: null,
     uses: [],
   });
+});
+
+test("the Gemfile.lock at the release tag adds the sibling gems the bundle resolves, not their own dependencies", () => {
+  const lock = ["PATH", "  remote: .", "  specs:", "    ruby_tool (0.3.1)", "      alpha (~> 1)", "", "GEM", "  specs:", "    gemma (1.0.0)", "    rake (13.0.0)", ""].join("\n");
+  expect(lockedGems(lock)).toEqual(["ruby_tool", "gemma", "rake"]);
+  const payload = { name: "ruby_tool", version: "0.3.1" };
+  expect(toGemFact(ruby, payload, registry, { lock, readme: null }).uses).toEqual(["gemma"]);
+  expect(toGemFact(ruby, payload, registry, { lock: null, readme: null }).uses).toEqual([]);
+});
+
+test("a tool the gem runs counts as used only while the README at the tag names it", () => {
+  const runner: GemEntry = { ...ruby, runs: ["gemma"] };
+  const payload = { name: "ruby_tool", version: "0.3.1" };
+  expect(toGemFact(runner, payload, registry, { lock: null, readme: "Runs gemma when it is on the PATH." }).uses).toEqual(["gemma"]);
+  expect(() => toGemFact(runner, payload, registry, { lock: null, readme: "Runs Steep." })).toThrow(
+    'facts-error rubygems ruby_tool: the README at v0.3.1 does not name "gemma", which tools.config.ts says it runs',
+  );
 });
 
 test("a marketplace manifest gives the plugin that shares the repository's name", () => {

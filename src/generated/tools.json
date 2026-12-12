@@ -1,5 +1,28 @@
 [
   {
+    "source": "github",
+    "section": "skills",
+    "slug": "agent-plugins",
+    "name": "agent-plugins",
+    "version": null,
+    "description": "Claude Code plugins by meganemura, in one plugin marketplace.",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/agent-plugins",
+    "skills": [
+      "shape-first",
+      "domain-dialect",
+      "drawio-watch",
+      "notion-watch"
+    ],
+    "install": [
+      "/plugin marketplace add meganemura/agent-plugins",
+      "/plugin install reshape@meganemura",
+      "/plugin install drawio@meganemura",
+      "/plugin install notion@meganemura"
+    ],
+    "commit": "210f21f"
+  },
+  {
     "source": "rubygems",
     "slug": "archspec_diagram",
     "name": "archspec_diagram",
@@ -51,7 +74,9 @@
     "description": "Runs a Ruby method on concrete inputs and reports branch arms that are still\nuncovered. An agent reads that frontier and proposes the next inputs.\nBranchout does not collect or solve symbolic path constraints.\n",
     "license": "MIT",
     "repo": "https://github.com/meganemura/branchout",
-    "uses": []
+    "uses": [
+      "hegel-ruby"
+    ]
   },
   {
     "source": "github",
@@ -191,7 +216,7 @@
     "source": "rubygems",
     "slug": "hegel-ruby",
     "name": "hegeltest",
-    "version": "0.5.2",
+    "version": "0.5.8",
     "description": "An unofficial Ruby implementation of the Hegel protocol. Hegel is a\nproperty-based testing framework based on Hypothesis. This gem drives\nlibhegel, the same native engine that backs the Rust, Go, TypeScript,\nJava, OCaml, and C++ implementations.\n",
     "license": "MIT",
     "repo": "https://github.com/meganemura/hegel-ruby",
@@ -235,7 +260,9 @@
     "description": "jitcatch runs candidate Minitest or RSpec files on two git revisions, drops flakes and other non-signals, and prints the tests that pass on the parent and fail on the change, with the changed methods each one reaches.",
     "license": "MIT",
     "repo": "https://github.com/meganemura/jitcatch",
-    "uses": []
+    "uses": [
+      "hegel-ruby"
+    ]
   },
   {
     "source": "github",
@@ -259,7 +286,7 @@
     "source": "npm",
     "slug": "nukadoko",
     "name": "nukadoko",
-    "version": "0.25.0",
+    "version": "0.31.0",
     "description": "Typed step contracts for Gherkin, so a scenario can be told wrong before it runs. Every execution leaves a step record the tool measured rather than the agent reported, and every run a Markdown summary that is the run's evidence.",
     "bins": [
       "nuka"
@@ -319,7 +346,7 @@
       "claude plugin marketplace add meganemura/pull-request-pane",
       "claude plugin install pull-request-pane@pull-request-pane"
     ],
-    "commit": "4a98dc7"
+    "commit": "ab1810d"
   },
   {
     "source": "rubygems",
@@ -329,17 +356,47 @@
     "description": "Run a Ruby system the way a Quint spec says, and compare the two after every step.",
     "license": "MIT",
     "repo": "https://github.com/meganemura/quint_driver",
-    "uses": []
+    "uses": [
+      "hegel-ruby"
+    ]
+  },
+  {
+    "source": "rubygems",
+    "slug": "railscan",
+    "name": "railscan",
+    "version": "0.2.0",
+    "description": "Read a booted Rails app's models, write RBS that names every column and association, and report Steep's diagnostics in the model's words.",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/railscan",
+    "uses": [
+      "hegel-ruby",
+      "scarp"
+    ]
+  },
+  {
+    "source": "rubygems",
+    "slug": "rowshape",
+    "name": "rowshape",
+    "version": "0.1.0",
+    "description": "Read a production copy into a file of row shapes that holds no value, and give tests the smallest row of each shape.",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/rowshape",
+    "uses": [
+      "hegel-ruby"
+    ]
   },
   {
     "source": "rubygems",
     "slug": "rubocop-dynamic_methods",
     "name": "rubocop-dynamic_methods",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "RuboCop cops that rewrite dynamically defined methods as plain defs you can search for.",
     "license": "MIT",
     "repo": "https://github.com/meganemura/rubocop-dynamic_methods",
-    "uses": []
+    "uses": [
+      "hegel-ruby",
+      "typegap"
+    ]
   },
   {
     "source": "npm",
@@ -356,6 +413,48 @@
       "archstrict",
       "nukadoko"
     ]
+  },
+  {
+    "source": "rubygems",
+    "slug": "scarp",
+    "name": "scarp",
+    "version": "0.1.0",
+    "description": "An experiment, not ready for real use. Scarp reads a Steepfile and RBS signatures and reports the same diagnostics as `steep check`. The gem ships the prebuilt scarp binary for each platform and a Ruby API that runs `scarp check --format=json`.",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/scarp",
+    "uses": []
+  },
+  {
+    "source": "rubygems",
+    "slug": "schema_splint",
+    "name": "schema_splint",
+    "version": "0.2.0",
+    "description": "Lay an OpenAPI document over existing Ruby code as RBS, so Steep holds the code to it and Conform holds the data to it.",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/schema_splint",
+    "uses": [
+      "hegel-ruby"
+    ]
+  },
+  {
+    "source": "rubygems",
+    "slug": "sigmold",
+    "name": "sigmold",
+    "version": "0.1.0",
+    "description": "Shape a Ruby class in RBS and tests first, and find where the shape does not yet decide the code",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/sigmold",
+    "uses": []
+  },
+  {
+    "source": "rubygems",
+    "slug": "sigtap",
+    "name": "sigtap",
+    "version": "0.1.0",
+    "description": "Check real calls against RBS signatures while the code runs to its end: traces with sampling and one report",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/sigtap",
+    "uses": []
   },
   {
     "source": "npm",
@@ -439,6 +538,40 @@
     "uses": [
       "archstrict",
       "nukadoko"
+    ]
+  },
+  {
+    "source": "rubygems",
+    "slug": "tidemark",
+    "name": "tidemark",
+    "version": "0.1.0",
+    "description": "Keep what each version of a Rails app writes to its queues, cache and cookies, and check that the next version still reads it",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/tidemark",
+    "uses": []
+  },
+  {
+    "source": "rubygems",
+    "slug": "tydy",
+    "name": "tydy",
+    "version": "0.1.0",
+    "description": "Refactor Ruby the way its RBS types prove: rename, extract, and inline methods, or refuse with the reason.",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/tydy",
+    "uses": [
+      "scarp"
+    ]
+  },
+  {
+    "source": "rubygems",
+    "slug": "typegap",
+    "name": "typegap",
+    "version": "0.2.0",
+    "description": "Find where a Ruby project's RBS types and its code disagree, with typescript-eslint's type-aware rules on Steep.",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/typegap",
+    "uses": [
+      "hegel-ruby"
     ]
   }
 ]

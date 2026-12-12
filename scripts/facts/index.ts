@@ -5,13 +5,13 @@
 import type { ToolEntry } from "../../tools.config.ts";
 import { fetchRepoFact } from "./github.ts";
 import { fetchNpmManifest, toNpmFact } from "./npm.ts";
-import { fetchGemPayload, toGemFact } from "./rubygems.ts";
+import { fetchGemPayload, fetchGemRelease, toGemFact } from "./rubygems.ts";
 import type { GemFact, NpmFact, RepoFact, ToolFact } from "./types.ts";
 
 export type { GemFact, NpmFact, PackageFact, RepoFact, ToolFact } from "./types.ts";
 export { licenseId, parseFrontmatter, readManifest, readmeLead, toRepoFact, type PluginManifest, type RepoFiles } from "./github.ts";
 export { toNpmFact, type RegistryManifest } from "./npm.ts";
-export { toGemFact, type GemPayload } from "./rubygems.ts";
+export { lockedGems, toGemFact, type GemPayload, type GemRelease } from "./rubygems.ts";
 
 export interface FactChange {
   source: string;
@@ -80,7 +80,9 @@ function fetchFact(entry: ToolEntry, registry: readonly ToolEntry[], io: FactSou
     case "npm":
       return fetchNpmManifest(entry.npm, io.fetch).then((manifest) => toNpmFact(entry, manifest, registry));
     case "rubygems":
-      return fetchGemPayload(entry.gem, io.fetch).then((payload) => toGemFact(entry, payload, registry));
+      return fetchGemPayload(entry.gem, io.fetch).then(async (payload) =>
+        toGemFact(entry, payload, registry, await fetchGemRelease(entry, payload.version, io.fetch)),
+      );
     case "github":
       return io.resolveHead(entry.repo).then((commit) => fetchRepoFact(entry, commit, io.fetch));
   }

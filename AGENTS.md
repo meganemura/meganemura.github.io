@@ -17,6 +17,7 @@ Each entry in `tools.config.ts` names its source, and the facts come from that s
 - `github`: a plugin, skill, or mod repository has no registry. The facts resolve its default branch with `git ls-remote`, then read the plugin manifest, each listed `SKILL.md` frontmatter, the README, and `LICENSE` at that commit from `raw.githubusercontent.com`. The description comes from the manifest, or from the README's first paragraph when there is no manifest. Each `install` line in the config must appear in that README as written.
 
 The `uses` of a package lists the sibling packages of the same registry among its dependencies, and the dogfood graph shows only npm and RubyGems packages.
+For a gem, the dependencies also include the gems in the repository's `Gemfile.lock` at the tag `v<version>`, because most gems keep their development gems in the Gemfile, and the tools a `runs` line in `tools.config.ts` names, which the gem runs when they are installed. The README at that tag must name each one.
 The home page draws those packages on a globe that turns by itself and by dragging. `scripts/graph` places the tools and projects a turn, so the server-drawn SVG and the script that turns it share one drawing.
 `facts --check` compares every field except a repository's commit, which moves with every push and is shown for reference only.
 

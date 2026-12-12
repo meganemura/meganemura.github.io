@@ -10,12 +10,17 @@ export interface NpmEntry {
   readonly repo: string;
 }
 
+// `runs` names sibling tools the gem runs when they are installed but does not depend on, such as a
+// faster checker it prefers over the one it requires. Each name must appear in the README at the
+// release tag, and the facts fail when it no longer does.
 export interface GemEntry {
   readonly source: "rubygems";
   readonly slug: string;
   readonly gem: string;
   readonly repo: string;
+  readonly runs?: readonly string[];
 }
+
 
 // A plugin or skill repository has no registry, so the facts read files at its default branch.
 // `manifest` names the plugin manifest to read, when the repository has one; without it the
@@ -56,7 +61,13 @@ const repoOf = (slug: string) => `https://github.com/meganemura/${slug}`;
 
 const npm = (slug: string, name: string = slug): NpmEntry => ({ source: "npm", slug, npm: name, repo: repoOf(slug) });
 
-const gem = (slug: string, name: string = slug): GemEntry => ({ source: "rubygems", slug, gem: name, repo: repoOf(slug) });
+const gem = (slug: string, name: string = slug, runs?: readonly string[]): GemEntry => ({
+  source: "rubygems",
+  slug,
+  gem: name,
+  repo: repoOf(slug),
+  ...(runs ? { runs } : {}),
+});
 
 const github = (slug: string, fields: Omit<RepoEntry, "source" | "slug" | "repo">): RepoEntry => ({
   source: "github",
@@ -95,6 +106,15 @@ export const tools: readonly ToolEntry[] = [
   gem("quint_driver"),
   gem("holdfast"),
   gem("rubocop-dynamic_methods"),
+  gem("sigmold"),
+  gem("schema_splint"),
+  gem("typegap"),
+  gem("railscan"),
+  gem("scarp"),
+  gem("tydy", "tydy", ["scarp"]),
+  gem("tidemark"),
+  gem("sigtap"),
+  gem("rowshape"),
   github("headsign", {
     section: "skills",
     skills: ["skills/create-project-skill/SKILL.md", "skills/improve-project-skill/SKILL.md"],
@@ -110,6 +130,21 @@ export const tools: readonly ToolEntry[] = [
     section: "skills",
     skills: ["skills/stryker/SKILL.md", "skills/mutineer-practice/SKILL.md"],
     install: ["npx skills add meganemura/mutation-testing-skills --skill stryker -g -a claude-code"],
+  }),
+  github("agent-plugins", {
+    section: "skills",
+    skills: [
+      "plugins/reshape/skills/shape-first/SKILL.md",
+      "plugins/reshape/skills/domain-dialect/SKILL.md",
+      "plugins/drawio/skills/drawio-watch/SKILL.md",
+      "plugins/notion/skills/notion-watch/SKILL.md",
+    ],
+    install: [
+      "/plugin marketplace add meganemura/agent-plugins",
+      "/plugin install reshape@meganemura",
+      "/plugin install drawio@meganemura",
+      "/plugin install notion@meganemura",
+    ],
   }),
   mod("grilling-pane", ["plugin/skills/grilling/SKILL.md"]),
   mod("buffer-pane"),
