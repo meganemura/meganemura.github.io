@@ -1,0 +1,45 @@
+---
+title: sigfactory
+description: Writes RBS for every column and association of a booted Rails app, so plain Steep refuses a misspelled column or the id of another table.
+---
+
+import ToolFacts from '../../../components/ToolFacts.astro';
+
+<ToolFacts slug="sigfactory" lang="en" />
+
+Steep knows nothing of the columns and associations that a Rails model gets from the database, so a misspelled column in a query passes until it runs.
+sigfactory reads the models of a booted Rails app and writes RBS that names every column and every association.
+With those signatures, plain Steep refuses a misspelled column, a misspelled association, a value of the wrong type, and the id of another table.
+sigfactory also writes a skeleton of every other class and module the app defines, exact in its shape and untyped in everything else.
+
+## Features
+
+- **One command to the first check.** `sigfactory init` writes the Steepfile, the RBS collection, `config/sigfactory.rb`, the signatures, and a baseline, and a second run writes nothing.
+- **Signatures from the booted app.** `sigfactory rbs` writes one file per class under `sig/sigfactory/`, and boots the app again only when a file the facts depend on changed.
+- **Errors in the model's words.** `sigfactory check` says `Order has no column staus. Did you mean status?` where Steep would print a type error.
+- **A baseline that only shrinks.** `sigfactory baseline` sets the old diagnostics aside, and `sigfactory check --frozen` in CI exits 2 when the facts, the signatures, or the baseline are stale.
+- **What stays unchecked.** `sigfactory unchecked` lists the query calls on an untyped receiver and why, and `sigfactory untyped` lists what sigfactory leaves untyped and what to do about it.
+- **The app's own signatures held to the app.** A class, method, constant, or visibility that a signature file claims and the booted app denies is an error with the id `Sigfactory::FalseSignature`.
+
+## How an agent uses it
+
+1. Run `bundle exec sigfactory init` once in the app.
+2. Run `bundle exec sigfactory check` after each change, and fix each error it prints.
+3. Read `sigfactory unchecked` to find the calls no type covers, and declare the types it suggests in the app's own signature files.
+
+## Getting started
+
+```ruby
+group :development do
+  gem "sigfactory", require: false
+end
+```
+
+```sh
+bundle exec sigfactory init
+bundle exec sigfactory check
+```
+
+## Works with
+
+- When the [scarp](/tools/scarp/) gem is in the bundle and has a binary for the platform, sigfactory type checks with it. A check of the example app took 8.3 s with Steep and 1.2 s with scarp.

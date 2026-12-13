@@ -20,7 +20,7 @@
       "/plugin install drawio@meganemura",
       "/plugin install notion@meganemura"
     ],
-    "commit": "210f21f"
+    "commit": "b70f543"
   },
   {
     "source": "rubygems",
@@ -92,7 +92,7 @@
       "claude plugin marketplace add meganemura/buffer-pane",
       "claude plugin install buffer-pane@buffer-pane"
     ],
-    "commit": "2170e9a"
+    "commit": "0fe8647"
   },
   {
     "source": "rubygems",
@@ -138,7 +138,7 @@
       "claude plugin marketplace add meganemura/draft-pane",
       "claude plugin install draft-pane@draft-pane"
     ],
-    "commit": "f08d28a"
+    "commit": "a81f8dd"
   },
   {
     "source": "npm",
@@ -192,7 +192,7 @@
       "claude plugin marketplace add meganemura/grilling-pane",
       "claude plugin install grilling-pane@grilling-pane"
     ],
-    "commit": "4e0d7e3"
+    "commit": "652604e"
   },
   {
     "source": "github",
@@ -210,7 +210,7 @@
     "install": [
       "gh skill install meganemura/headsign --all --agent codex --scope user"
     ],
-    "commit": "d4d2bea"
+    "commit": "812a326"
   },
   {
     "source": "rubygems",
@@ -250,7 +250,7 @@
       "claude plugin marketplace add meganemura/jira-ticket-pane",
       "claude plugin install jira-ticket-pane@jira-ticket-pane"
     ],
-    "commit": "d041af0"
+    "commit": "0348b42"
   },
   {
     "source": "rubygems",
@@ -280,7 +280,7 @@
     "install": [
       "npx skills add meganemura/mutation-testing-skills --skill stryker -g -a claude-code"
     ],
-    "commit": "2496344"
+    "commit": "8d96d72"
   },
   {
     "source": "npm",
@@ -346,7 +346,7 @@
       "claude plugin marketplace add meganemura/pull-request-pane",
       "claude plugin install pull-request-pane@pull-request-pane"
     ],
-    "commit": "ab1810d"
+    "commit": "5d70b78"
   },
   {
     "source": "rubygems",
@@ -358,19 +358,6 @@
     "repo": "https://github.com/meganemura/quint_driver",
     "uses": [
       "hegel-ruby"
-    ]
-  },
-  {
-    "source": "rubygems",
-    "slug": "railscan",
-    "name": "railscan",
-    "version": "0.2.0",
-    "description": "Read a booted Rails app's models, write RBS that names every column and association, and report Steep's diagnostics in the model's words.",
-    "license": "MIT",
-    "repo": "https://github.com/meganemura/railscan",
-    "uses": [
-      "hegel-ruby",
-      "scarp"
     ]
   },
   {
@@ -434,6 +421,19 @@
     "repo": "https://github.com/meganemura/schema_splint",
     "uses": [
       "hegel-ruby"
+    ]
+  },
+  {
+    "source": "rubygems",
+    "slug": "sigfactory",
+    "name": "sigfactory",
+    "version": "0.3.0",
+    "description": "Generate RBS signatures and JSON facts from Rails models. Steep checks your app against the signatures. Lean 4 experiments use both outputs to check enum types.",
+    "license": "MIT",
+    "repo": "https://github.com/meganemura/sigfactory",
+    "uses": [
+      "hegel-ruby",
+      "scarp"
     ]
   },
   {
@@ -506,7 +506,7 @@
       "/plugin marketplace add meganemura/steerhook",
       "/plugin install steerhook@steerhook"
     ],
-    "commit": "6f72ea5"
+    "commit": "52489c8"
   },
   {
     "source": "npm",

@@ -109,7 +109,7 @@ export const tools: readonly ToolEntry[] = [
   gem("sigmold"),
   gem("schema_splint"),
   gem("typegap"),
-  gem("railscan"),
+  gem("sigfactory"),
   gem("scarp"),
   gem("tydy", "tydy", ["scarp"]),
   gem("tidemark"),
