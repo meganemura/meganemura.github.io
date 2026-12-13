@@ -7,6 +7,7 @@ export default {
     { name: "facts", glob: "scripts/facts/**" },
     { name: "claims", glob: "scripts/claims/**" },
     { name: "graph", glob: "scripts/graph/**" },
+    { name: "metrics", glob: "scripts/metrics/**" },
     { name: "facts-cli", glob: "scripts/facts.ts", surface: "facts.ts" },
     { name: "claims-cli", glob: "scripts/claims.ts", surface: "claims.ts" },
     { name: "tools-config", glob: "tools.config.ts", surface: "tools.config.ts" },
@@ -18,6 +19,7 @@ export default {
     { glob: "scripts/facts/**", tags: ["layer:core"] },
     { glob: "scripts/claims/**", tags: ["layer:core"] },
     { glob: "scripts/graph/**", tags: ["layer:core"] },
+    { glob: "scripts/metrics/**", tags: ["layer:core"] },
     { glob: "tools.config.ts", tags: ["layer:core"] },
     { glob: "src/lib/**", tags: ["layer:site"] },
     { glob: "scripts/facts.ts", tags: ["layer:cli"] },
@@ -33,6 +35,6 @@ export default {
       },
     ],
   },
-  strict: ["facts", "claims", "graph", "facts-cli", "claims-cli", "tools-config", "lib", "content-config", "route-data"],
+  strict: ["facts", "claims", "graph", "metrics", "facts-cli", "claims-cli", "tools-config", "lib", "content-config", "route-data"],
   because: "Pure cores (facts, claims, graph) sit under thin CLIs and the page data module, so the logic stays testable without files or processes.",
 } satisfies Config;

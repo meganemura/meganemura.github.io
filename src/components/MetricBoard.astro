@@ -1,0 +1,58 @@
+---
+// Draws the metric board: one card per metric, with a row per repository (and per app
+// where the repository measures one), each value beside what it counts.
+// The numbers come from each repository's Pages site when the page opens, so the board
+// shows the newest daily run without a rebuild of this site.
+import { sources, type Lang } from "../../scripts/metrics/index.ts";
+
+interface Props {
+  lang: Lang;
+  loading: string;
+}
+const { lang, loading } = Astro.props;
+---
+
+<div class="metrics" data-lang={lang}>
+  <p class="metrics__loading">{loading}</p>
+  <noscript>
+    <ul>{sources.map((source) => <li><a href={`https://meganemura.github.io/${source.repo}/`}>{source.repo}</a></li>)}</ul>
+  </noscript>
+</div>
+
+<script>
+  import { board, sources, type Lang } from "../../scripts/metrics/index.ts";
+
+  const el = (tag: string, className: string, text?: string) => {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>(".metrics")) {
+    const lang = root.dataset.lang as Lang;
+    const histories: Record<string, string> = {};
+    await Promise.all(
+      sources.map(async (source) => {
+        const response = await fetch(source.history, { cache: "no-cache" }).catch(() => undefined);
+        if (response?.ok) histories[source.repo] = await response.text();
+      }),
+    );
+    root.replaceChildren(
+      ...board(histories, lang).map((card) => {
+        const section = el("section", "metrics__card");
+        section.append(el("h2", "metrics__title", card.title), el("p", "metrics__meaning", card.meaning));
+        const list = el("ul", "metrics__rows");
+        for (const row of card.rows) {
+          const item = el("li", "metrics__row");
+          const subject = el("a", "metrics__subject", row.subject) as HTMLAnchorElement;
+          subject.href = row.href;
+          item.append(subject, el("span", "metrics__value", row.value), el("span", "metrics__detail", `${row.detail} · ${row.at}`));
+          list.append(item);
+        }
+        section.append(list);
+        return section;
+      }),
+    );
+  }
+</script>
